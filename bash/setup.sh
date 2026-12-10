@@ -25,10 +25,13 @@ Env behavior:
   LS_COLORS.
 
 Prompt behavior:
-  Adds a managed block to ~/.bashrc with a Git Bash-style prompt: green
-  user@host, teal full \$PWD, and amber git status with color hints
-  (so __git_ps1 turns the dirty/untracked markers red when the tree is
-  dirty), a right-aligned timestamp, and the command on a new line.
+  Adds a managed block to ~/.bashrc with a green powerline-style prompt:
+  background-colored segments for user@host, full \$PWD, and the git
+  branch (with dirty/untracked markers) joined by right-triangle
+  separators, a wine-red `✘ <code>` segment at the end after a failed command, a
+  right-aligned Asia/Taipei timestamp, and the command on a new line.
+  The separator needs a powerline/Nerd font; set __GP_SEP to a plain
+  character such as '▶' in ~/.bashrc if it renders as a box.
 EOF
 }
 
@@ -124,37 +127,39 @@ write_prompt_block() {
     export GIT_PS1_SHOWUNTRACKEDFILES=1
     export GIT_PS1_SHOWCOLORHINTS=1
 
+    __GP_SEP=\$''
+    __gp_seg() {  # usage: __gp_seg BG_RGB FG_RGB TEXT   (RGB as "r;g;b")
+        if [ -n "\$__gp_prev" ]; then
+            __gp_out+="\\[\\e[38;2;\${__gp_prev};48;2;\$1m\\]\${__GP_SEP}"
+        fi
+        __gp_out+="\\[\\e[38;2;\$2;48;2;\$1m\\] \$3 "
+        __gp_prev=\$1
+    }
     shell_env_prompt_command() {
         local last_status=\$?
-        local chroot=""
-        local title=""
+        local title="" chroot="" branch
+        case "\$TERM" in xterm*|rxvt*) title='\\[\\e]0;\\w\\a\\]' ;; esac
+        [ -n "\${debian_chroot:-}" ] && chroot="(\${debian_chroot}) "
 
-        if [ -n "\${debian_chroot:-}" ]; then
-            chroot="(\${debian_chroot}) "
-        fi
+        # Plain-text branch (+ dirty markers); color hints off so they don't fight the background.
+        local GIT_PS1_SHOWCOLORHINTS=
+        __git_ps1 "" "" "%s"
+        branch=\$PS1
 
-        case "\$TERM" in
-            xterm*|rxvt*)
-                title='\\[\\e]0;\\w\\a\\]'
-                ;;
-        esac
+        __gp_out="" __gp_prev=""
+        __gp_seg "27;94;32"    "200;255;200" "\${chroot}\\u@${host_token}"   # forest
+        __gp_seg "46;139;87"   "255;255;255" "\\w"               # sea green
+        [ -n "\$branch" ] && __gp_seg "152;195;121" "20;40;20" "\$branch"   # sage
+        [ "\$last_status" -ne 0 ] && __gp_seg "168;50;62" "255;230;230" "✘ \${last_status}"   # failed: wine red, last segment
+        __gp_out+="\\[\\e[0m\\]\\[\\e[38;2;\${__gp_prev}m\\]\${__GP_SEP}\\[\\e[0m\\]"
 
-        local userhost='\\[\\e[38;2;175;255;65m\\]\\u@${host_token}\\[\\e[0m\\]'
-        local cwd='\\[\\e[38;2;85;205;255m\\]\\w\\[\\e[0m\\]'
-        local gitcolor='\\[\\e[38;2;255;185;40m\\]'
-        local reset='\\[\\e[0m\\]'
-        local clock='\\[\\e[s\\]\\[\\e[999C\\]\\[\\e[8D\\]\\[\\e[38;5;245m\\]\\t\\[\\e[0m\\]\\[\\e[u\\]'
-        local promptchar='\\[\\e[1;38;5;255m\\]\\\$\\[\\e[0m\\] '
+        # Clock is pinned to Asia/Taipei (UTC+08:00), independent of the system timezone.
+        local now; now=\$(TZ=Asia/Taipei date +%T)
+        local clock='\\[\\e[s\\]\\[\\e[999C\\]\\[\\e[8D\\]\\[\\e[38;2;110;150;110m\\]'"\$now"'\\[\\e[0m\\]\\[\\e[u\\]'
+        local mark='\\[\\e[1;38;2;80;250;123m\\]❯'
+        [ "\$last_status" -ne 0 ] && mark='\\[\\e[1;38;2;255;85;85m\\]❯'
 
-        # Color hints color the branch and staged marker green; recolor that
-        # green to the amber theme so only dirty/untracked stay red.
-        local hint_green=\$'\\001\\e[32m\\002'
-        local theme_amber=\$'\\001\\e[38;2;255;185;40m\\002'
-
-        # Third arg re-applies the git color before the closing paren so it
-        # matches the opening one; color hints reset each marker to default.
-        __git_ps1 "\${title}\${chroot}\${userhost} \${cwd}\${gitcolor}" "\${reset}\${clock}\n\${promptchar}" " (%s\${gitcolor})"
-        PS1=\${PS1//\$hint_green/\$theme_amber}
+        PS1="\${title}\${__gp_out}\${clock}\\n\${mark}\\[\\e[0m\\] "
         return \$last_status
     }
 
