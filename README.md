@@ -30,7 +30,7 @@ For Vim settings, reopen Vim or run `:source ~/.vimrc` inside Vim.
 
 ## Bash
 
-Configures Bash with a managed environment block and a green powerline-style two-line prompt (background-colored `user@host`, full path, and Git branch segments joined by right-triangle separators, a wine-red `✘ <code>` segment at the end after a failed command, a right-aligned `Asia/Taipei` timestamp, then the command on a new line), plus terminal-default command input and Vim settings. The separator glyph needs a powerline/Nerd font; set `__GP_SEP` to e.g. `▶` if it renders as a box.
+Configures Bash with a managed environment block and an NVIDIA-green (`#76B900`) powerline-style two-line prompt (background-colored `user@host`, full path, and Git branch segments joined by right-triangle separators, a wine-red `✘ <code>` segment at the end after a failed command, a right-aligned `Asia/Taipei` timestamp, then the command on a new line), plus terminal-default command input and Vim settings. The separator glyph needs a powerline/Nerd font; set `__GP_SEP` to e.g. `▶` if it renders as a box.
 
 ```bash
 bash bash/setup.sh                     # install bash env + prompt + vim (default)

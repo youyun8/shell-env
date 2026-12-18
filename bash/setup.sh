@@ -147,16 +147,16 @@ write_prompt_block() {
         branch=\$PS1
 
         __gp_out="" __gp_prev=""
-        __gp_seg "27;94;32"    "200;255;200" "\${chroot}\\u@${host_token}"   # forest
-        __gp_seg "46;139;87"   "255;255;255" "\\w"               # sea green
-        [ -n "\$branch" ] && __gp_seg "152;195;121" "20;40;20" "\$branch"   # sage
+        __gp_seg "118;185;0"   "10;20;0"     "\${chroot}\\u@${host_token}"   # NVIDIA green #76B900
+        __gp_seg "58;92;0"     "224;255;160" "\\w"               # deep NVIDIA green
+        [ -n "\$branch" ] && __gp_seg "184;228;96"  "20;32;0"    "\$branch"   # light NVIDIA green tint
         [ "\$last_status" -ne 0 ] && __gp_seg "168;50;62" "255;230;230" "✘ \${last_status}"   # failed: wine red, last segment
         __gp_out+="\\[\\e[0m\\]\\[\\e[38;2;\${__gp_prev}m\\]\${__GP_SEP}\\[\\e[0m\\]"
 
         # Clock is pinned to Asia/Taipei (UTC+08:00), independent of the system timezone.
         local now; now=\$(TZ=Asia/Taipei date +%T)
-        local clock='\\[\\e[s\\]\\[\\e[999C\\]\\[\\e[8D\\]\\[\\e[38;2;110;150;110m\\]'"\$now"'\\[\\e[0m\\]\\[\\e[u\\]'
-        local mark='\\[\\e[1;38;2;80;250;123m\\]❯'
+        local clock='\\[\\e[s\\]\\[\\e[999C\\]\\[\\e[8D\\]\\[\\e[38;2;118;160;40m\\]'"\$now"'\\[\\e[0m\\]\\[\\e[u\\]'
+        local mark='\\[\\e[1;38;2;118;185;0m\\]❯'
         [ "\$last_status" -ne 0 ] && mark='\\[\\e[1;38;2;255;85;85m\\]❯'
 
         PS1="\${title}\${__gp_out}\${clock}\\n\${mark}\\[\\e[0m\\] "
