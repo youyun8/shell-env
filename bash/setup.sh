@@ -28,7 +28,7 @@ Prompt behavior:
   Adds a managed block to ~/.bashrc with a green powerline-style prompt:
   background-colored segments for user@host, full \$PWD, and the git
   branch (with dirty/untracked markers) joined by right-triangle
-  separators, a wine-red `✘ <code>` segment at the end after a failed command, a
+  separators, a brick-red `✘ <code>` segment at the end after a failed command, a
   right-aligned Asia/Taipei timestamp, and the command on a new line.
   The separator needs a powerline/Nerd font; set __GP_SEP to a plain
   character such as '▶' in ~/.bashrc if it renders as a box.
@@ -147,17 +147,17 @@ write_prompt_block() {
         branch=\$PS1
 
         __gp_out="" __gp_prev=""
-        __gp_seg "118;185;0"   "10;20;0"     "\${chroot}\\u@${host_token}"   # NVIDIA green #76B900
-        __gp_seg "58;92;0"     "224;255;160" "\\w"               # deep NVIDIA green
-        [ -n "\$branch" ] && __gp_seg "184;228;96"  "20;32;0"    "\$branch"   # light NVIDIA green tint
-        [ "\$last_status" -ne 0 ] && __gp_seg "168;50;62" "255;230;230" "✘ \${last_status}"   # failed: wine red, last segment
+        __gp_seg "118;185;0"    "10;15;5"     "\${chroot}\\u@${host_token}"   # NVIDIA green #76B900
+        __gp_seg "30;35;28"      "210;255;180" "\\w"               # charcoal
+        [ -n "\$branch" ] && __gp_seg "65;90;50"       "240;255;230" "\$branch"   # moss
+        [ "\$last_status" -ne 0 ] && __gp_seg "190;60;55"     "255;235;235" "✘ \${last_status}"   # failed: brick, last segment
         __gp_out+="\\[\\e[0m\\]\\[\\e[38;2;\${__gp_prev}m\\]\${__GP_SEP}\\[\\e[0m\\]"
 
         # Clock is pinned to Asia/Taipei (UTC+08:00), independent of the system timezone.
         local now; now=\$(TZ=Asia/Taipei date +%T)
-        local clock='\\[\\e[s\\]\\[\\e[999C\\]\\[\\e[8D\\]\\[\\e[38;2;118;160;40m\\]'"\$now"'\\[\\e[0m\\]\\[\\e[u\\]'
+        local clock='\\[\\e[s\\]\\[\\e[999C\\]\\[\\e[8D\\]\\[\\e[38;2;130;150;130m\\]'"\$now"'\\[\\e[0m\\]\\[\\e[u\\]'
         local mark='\\[\\e[1;38;2;118;185;0m\\]❯'
-        [ "\$last_status" -ne 0 ] && mark='\\[\\e[1;38;2;255;85;85m\\]❯'
+        [ "\$last_status" -ne 0 ] && mark='\\[\\e[1;38;2;255;110;100m\\]❯'
 
         PS1="\${title}\${__gp_out}\${clock}\\n\${mark}\\[\\e[0m\\] "
         return \$last_status
